@@ -1,6 +1,11 @@
 from exceptions import ErrorCode, FieldName
 
 ERROR_MESSAGES = {
+    ErrorCode.EXPORT_UNKNOWN_SOURCE: "Неизвестная таблица для экспорта",
+    ErrorCode.EXPORT_DATABASE_MISSING: "База данных не найдена. Сначала запустите основное приложение.",
+    ErrorCode.EXPORT_DATABASE_ERROR: "Не удалось прочитать данные выбранной таблицы",
+    ErrorCode.EXPORT_DEPENDENCY_MISSING: "Для экспорта YAML установите зависимости: python -m pip install -r requirements.txt",
+    ErrorCode.EXPORT_WRITE_ERROR: "Не удалось сохранить файлы экспорта. Проверьте доступ к папке out и свободное место.",
     ErrorCode.AUTH_INVALID_CREDENTIALS:     "Неверный логин или пароль",
     ErrorCode.AUTH_USER_BLOCKED:            "Учётная запись заблокирована",
     ErrorCode.AUTH_USERNAME_EXISTS:         "Пользователь с таким логином уже существует",

@@ -1,12 +1,6 @@
 PRAGMA foreign_keys = ON;
 
--- Удаление таблиц
-DROP TABLE IF EXISTS assignments;
-DROP TABLE IF EXISTS employees;
-DROP TABLE IF EXISTS users;
-DROP TABLE IF EXISTS roles;
-DROP TABLE IF EXISTS positions;
-DROP TABLE IF EXISTS departments;
+BEGIN IMMEDIATE;
 
 -- Справочник должностей
 CREATE TABLE positions (
@@ -93,8 +87,8 @@ INSERT INTO departments (department_id, name, description) VALUES
 
 -- Начальные данные: пользователи
 INSERT INTO users (user_id, username, password_hash, is_active, role_id) VALUES
-(1, 'admin_varya', 'plain:admin123', 1, 1),
-(2, 'dev_anatolii', 'plain:dev123', 1, 2);
+(1, 'admin_varya', 'pbkdf2_sha256$600000$46a0e97f0a2b1496e3b0fa99d10c186b$c538e7575e256f3d5fab3237488fce3dcca06cf2a0cbea4775359de4a6e20844', 1, 1),
+(2, 'dev_anatolii', 'pbkdf2_sha256$600000$e9167e4bd1617466b3c3b3f3c045a5b0$41d40496a78ee3f9705ab17f9fa385cb4c2b7da0db0a64c52f05028d9e206861', 1, 2);
 
 -- Начальные данные: сотрудники
 INSERT INTO employees (employee_id, full_name, phone, email, status, hire_date, department_id, current_position_id, user_id) VALUES
@@ -106,3 +100,5 @@ INSERT INTO assignments (start_date, end_date, notes, employee_id, position_id) 
 ('2023-03-01 09:00:00', NULL, 'Приказ о приёме на работу', 1, 3),
 ('2024-01-15 10:00:00', '2024-06-01 10:00:00', 'Принят на должность', 2, 1),
 ('2024-06-01 10:00:00', NULL, 'Перевод на должность ведущего разработчика', 2, 2);
+
+COMMIT;

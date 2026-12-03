@@ -1,10 +1,13 @@
+from getpass import getpass
 from typing import Optional
 from dialogs import common, admin_dialog
 from dialogs import output
 from dialogs.errors import render_error
 from services import employee_service, assignment_service, directory_service, auth_service
 from ui.helpers import input_int, input_optional, pause, confirm
+from enums import EmployeeStatus
 from exceptions import AppError
+from ui.export_ui import export_menu
 
 
 def _print_employees() -> None:
@@ -56,6 +59,36 @@ def _action_list_employees() -> None:
     # Список сотрудников
     print(admin_dialog.EMPLOYEES_HEADER)
     _print_employees()
+    pause()
+
+
+def _action_search_employees() -> None:
+    print(admin_dialog.EMPLOYEE_SEARCH_HEADER)
+    full_name = input_optional(admin_dialog.PROMPT_SEARCH_NAME)
+    _print_positions()
+    raw_position = input_optional(admin_dialog.PROMPT_SEARCH_POSITION)
+    position_id = None
+    if raw_position is not None:
+        try:
+            position_id = int(raw_position)
+            if position_id <= 0:
+                raise ValueError
+        except ValueError:
+            print(common.INVALID_NUMBER)
+            pause()
+            return
+
+    statuses = ", ".join(status.value for status in EmployeeStatus)
+    status = input_optional(admin_dialog.PROMPT_SEARCH_STATUS.format(statuses=statuses))
+    try:
+        employees = employee_service.search_employees(
+            full_name=full_name,
+            position_id=position_id,
+            status=status.casefold() if status else None,
+        )
+        print(output.format_employees(employees))
+    except AppError as e:
+        print(render_error(e.code, e.context))
     pause()
 
 
@@ -271,7 +304,7 @@ def _action_create_user() -> None:
     _print_roles()
     try:
         username = input(admin_dialog.PROMPT_LOGIN)
-        password = input(admin_dialog.PROMPT_PASSWORD)
+        password = getpass(admin_dialog.PROMPT_PASSWORD)
         role_id = input_int(admin_dialog.PROMPT_ROLE_ID)
         if role_id in (None, 0):
             print(common.CANCELLED)
@@ -297,6 +330,8 @@ def admin_menu(user) -> None:
         print(admin_dialog.MENU_POSITIONS)
         print(admin_dialog.MENU_DEPARTMENTS)
         print(admin_dialog.MENU_USER_CREATE)
+        print(admin_dialog.MENU_EXPORT)
+        print(admin_dialog.MENU_EMPLOYEE_SEARCH)
         print(common.EXIT)
         choice = input(common.CHOOSE_ACTION).strip()
 
@@ -318,6 +353,10 @@ def admin_menu(user) -> None:
             _departments_menu()
         elif choice == "9":
             _action_create_user()
+        elif choice == "10":
+            export_menu()
+        elif choice == "11":
+            _action_search_employees()
         elif choice == "0":
             break
         else:

@@ -1,5 +1,6 @@
 from typing import Optional
 from models import Employee
+from repositories.base import DBManager
 from repositories.employee_repository import EmployeeRepository
 from repositories.department_repository import DepartmentRepository
 from repositories.position_repository import PositionRepository
@@ -34,26 +35,27 @@ def register_employee(
     email = require_email(email)
     email = require_max_length(email, 100, FieldName.EMAIL)
 
-    if not DepartmentRepository.get_by_id(department_id):
-        raise AppError(ErrorCode.DEPARTMENT_NOT_FOUND)
-    if not PositionRepository.get_by_id(position_id):
-        raise AppError(ErrorCode.POSITION_NOT_FOUND)
+    with DBManager.write_transaction():
+        if not DepartmentRepository.get_by_id(department_id):
+            raise AppError(ErrorCode.DEPARTMENT_NOT_FOUND)
+        if not PositionRepository.get_by_id(position_id):
+            raise AppError(ErrorCode.POSITION_NOT_FOUND)
 
-    if EmployeeRepository.get_by_phone(phone):
-        raise AppError(ErrorCode.EMPLOYEE_PHONE_EXISTS)
-    if EmployeeRepository.get_by_email(email):
-        raise AppError(ErrorCode.EMPLOYEE_EMAIL_EXISTS)
+        if EmployeeRepository.get_by_phone(phone):
+            raise AppError(ErrorCode.EMPLOYEE_PHONE_EXISTS)
+        if EmployeeRepository.get_by_email(email):
+            raise AppError(ErrorCode.EMPLOYEE_EMAIL_EXISTS)
 
-    new_id = EmployeeRepository.create(
-        full_name=full_name,
-        phone=phone,
-        email=email,
-        department_id=department_id,
-        current_position_id=position_id,
-        user_id=user_id,
-    )
-    AssignmentRepository.create_assignment(new_id, position_id)
-    return new_id
+        new_id = EmployeeRepository.create(
+            full_name=full_name,
+            phone=phone,
+            email=email,
+            department_id=department_id,
+            current_position_id=position_id,
+            user_id=user_id,
+        )
+        AssignmentRepository.create_assignment(new_id, position_id)
+        return new_id
 
 
 def update_personal(employee_id: int, full_name: str, phone: str, email: str) -> bool:
@@ -79,21 +81,22 @@ def update_personal(employee_id: int, full_name: str, phone: str, email: str) ->
 
 
 def fire_employee(employee_id: int) -> bool:
-    # Увольнение сотрудника
-    emp = EmployeeRepository.get_by_id(employee_id)
-    if not emp:
-        raise AppError(ErrorCode.EMPLOYEE_NOT_FOUND)
-    if emp.status == EmployeeStatus.FIRED.value:
-        raise AppError(ErrorCode.EMPLOYEE_FIRED)
+    with DBManager.write_transaction():
+        # Увольнение сотрудника
+        emp = EmployeeRepository.get_by_id(employee_id)
+        if not emp:
+            raise AppError(ErrorCode.EMPLOYEE_NOT_FOUND)
+        if emp.status == EmployeeStatus.FIRED.value:
+            raise AppError(ErrorCode.EMPLOYEE_FIRED)
 
-    AssignmentRepository.close_current_assignment(employee_id)
+        AssignmentRepository.close_current_assignment(employee_id)
 
-    return EmployeeRepository.update_career_data(
-        employee_id=employee_id,
-        status=EmployeeStatus.FIRED.value,
-        current_position_id=emp.current_position_id,
-        department_id=emp.department_id,
-    )
+        return EmployeeRepository.update_career_data(
+            employee_id=employee_id,
+            status=EmployeeStatus.FIRED.value,
+            current_position_id=emp.current_position_id,
+            department_id=emp.department_id,
+        )
 
 
 def search_employees(

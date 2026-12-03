@@ -4,6 +4,24 @@ from enums import EmployeeStatus
 from repositories.base import get_connection
 
 class EmployeeRepository:
+
+    @staticmethod
+    def get_export_data() -> list[dict]:
+        from repositories.export_helpers import fetch_export_data
+        return fetch_export_data('''
+            SELECT e.*,
+                   d.department_id AS "department.department_id",
+                   d.name AS "department.name",
+                   d.description AS "department.description",
+                   p.position_id AS "position.position_id",
+                   p.title AS "position.title",
+                   p.base_salary AS "position.base_salary",
+                   p.requirements AS "position.requirements"
+            FROM Employees e
+            LEFT JOIN Departments d ON e.department_id = d.department_id
+            LEFT JOIN Positions p ON e.current_position_id = p.position_id
+            ORDER BY e.employee_id
+        ''')
     
     @staticmethod
     def _map(row) -> Employee:
@@ -41,7 +59,6 @@ class EmployeeRepository:
             )
             VALUES (?, ?, ?, ?, datetime('now'), ?, ?, ?)
         """, (full_name, phone, email, EmployeeStatus.ACTIVE.value, department_id, current_position_id, user_id))
-        conn.commit()
         last_id = cur.lastrowid
         return last_id
 
@@ -120,8 +137,8 @@ class EmployeeRepository:
         params = []
 
         if full_name:
-            query += " AND e.full_name LIKE ?"
-            params.append(f"%{full_name}%")
+            query += " AND instr(casefold(e.full_name), ?) > 0"
+            params.append(full_name.casefold())
         if position_id:
             query += " AND e.current_position_id = ?"
             params.append(position_id)
@@ -150,7 +167,7 @@ class EmployeeRepository:
         return changes > 0
 
     @staticmethod
-    def update_career_data(employee_id: int, status: str, current_position_id: int, department_id: int) -> bool:
+    def update_career_data(employee_id: int, status: str, current_position_id: int, department_id: int | None) -> bool:
         # Изменение кадровых реквизитов
         conn = get_connection()
         cur = conn.cursor()
@@ -159,7 +176,6 @@ class EmployeeRepository:
             SET status = ?, current_position_id = ?, department_id = ?
             WHERE employee_id = ?
         """, (status, current_position_id, department_id, employee_id))
-        conn.commit()
         changes = cur.rowcount
         return changes > 0
 

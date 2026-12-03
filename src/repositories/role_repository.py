@@ -5,6 +5,11 @@ from repositories.base import get_connection
 class RoleRepository:
 
     @staticmethod
+    def get_export_data() -> list[dict]:
+        from repositories.export_helpers import fetch_export_data
+        return fetch_export_data("SELECT * FROM Roles ORDER BY role_id")
+
+    @staticmethod
     def _map(row) -> Role:
         # Маппинг строки
         return Role(

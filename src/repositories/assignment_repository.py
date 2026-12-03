@@ -3,6 +3,30 @@ from models import Assignment
 from repositories.base import get_connection
 
 class AssignmentRepository:
+
+    @staticmethod
+    def get_export_data() -> list[dict]:
+        from repositories.export_helpers import fetch_export_data
+        return fetch_export_data('''
+            SELECT a.*,
+                   e.employee_id AS "employee.employee_id",
+                   e.full_name AS "employee.full_name",
+                   e.phone AS "employee.phone",
+                   e.email AS "employee.email",
+                   e.status AS "employee.status",
+                   e.hire_date AS "employee.hire_date",
+                   e.department_id AS "employee.department_id",
+                   e.current_position_id AS "employee.current_position_id",
+                   e.user_id AS "employee.user_id",
+                   p.position_id AS "position.position_id",
+                   p.title AS "position.title",
+                   p.base_salary AS "position.base_salary",
+                   p.requirements AS "position.requirements"
+            FROM Assignments a
+            LEFT JOIN Employees e ON a.employee_id = e.employee_id
+            LEFT JOIN Positions p ON a.position_id = p.position_id
+            ORDER BY a.assignment_id
+        ''')
     
     @staticmethod
     def _map(row) -> Assignment:
@@ -26,7 +50,6 @@ class AssignmentRepository:
             INSERT INTO Assignments (employee_id, position_id, start_date, end_date, notes)
             VALUES (?, ?, datetime('now'), NULL, ?)
         """, (employee_id, position_id, notes))
-        conn.commit()
         last_id = cur.lastrowid
         return last_id
 
@@ -52,7 +75,6 @@ class AssignmentRepository:
             """
             cur.execute(query, (employee_id,))
             
-        conn.commit()
         changes = cur.rowcount
         return changes > 0
 

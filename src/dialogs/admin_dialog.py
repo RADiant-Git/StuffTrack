@@ -11,9 +11,12 @@ MENU_EMPLOYEE_HISTORY = "6. История переводов"
 MENU_POSITIONS = "7. Справочник должностей"
 MENU_DEPARTMENTS = "8. Справочник отделов"
 MENU_USER_CREATE = "9. Создать пользователя"
+MENU_EXPORT = "10. Экспорт данных"
+MENU_EMPLOYEE_SEARCH = "11. Поиск сотрудников"
 
 # Заголовки действий
 EMPLOYEES_HEADER = "=== Список сотрудников ==="
+EMPLOYEE_SEARCH_HEADER = "=== Поиск сотрудников ==="
 ADD_HEADER = "=== Добавление сотрудника ==="
 UPDATE_HEADER = "=== Изменение личных данных ==="
 TRANSFER_HEADER = "=== Перевод сотрудника ==="
@@ -45,6 +48,9 @@ AVAILABLE_ROLES = "Доступные роли:"
 INPUT_HINT = "Пустой ввод или 0 — отмена"
 
 # Промпты — сотрудник
+PROMPT_SEARCH_NAME = "Фрагмент ФИО (Enter — пропустить): "
+PROMPT_SEARCH_POSITION = "ID должности (Enter — любая): "
+PROMPT_SEARCH_STATUS = "Статус ({statuses}, Enter — любой): "
 PROMPT_EMPLOYEE_ID = "ID сотрудника: "
 PROMPT_FULL_NAME = "ФИО: "
 PROMPT_PHONE = "Телефон: "

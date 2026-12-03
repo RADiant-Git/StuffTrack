@@ -5,6 +5,19 @@ from repositories.base import get_connection
 class UserRepository:
 
     @staticmethod
+    def get_export_data() -> list[dict]:
+        from repositories.export_helpers import fetch_export_data
+        return fetch_export_data('''
+            SELECT u.user_id, u.username, u.is_active, u.role_id,
+                   r.role_id AS "role.role_id",
+                   r.name AS "role.name",
+                   r.description AS "role.description"
+            FROM Users u
+            LEFT JOIN Roles r ON u.role_id = r.role_id
+            ORDER BY u.user_id
+        ''')
+
+    @staticmethod
     def _map(row) -> User:
         # Маппинг строки
         return User(
@@ -57,11 +70,13 @@ class UserRepository:
         return changes > 0
 
     @staticmethod
-    def update_password(user_id: int, new_password_hash: str) -> bool:
-        # Смена пароля
+    def update_password(user_id: int, new_password_hash: str, *, previous_hash: str | None = None) -> bool:
         conn = get_connection()
-        cur = conn.cursor()
-        cur.execute("UPDATE Users SET password_hash = ? WHERE user_id = ?", (new_password_hash, user_id))
-        conn.commit()
-        changes = cur.rowcount
-        return changes > 0
+        query = "UPDATE Users SET password_hash = ? WHERE user_id = ?"
+        params = (new_password_hash, user_id)
+        if previous_hash is not None:
+            query += " AND password_hash = ? AND is_active = 1"
+            params += (previous_hash,)
+        with conn:
+            cursor = conn.execute(query, params)
+        return cursor.rowcount > 0

@@ -35,7 +35,7 @@ class Employee:
     email: str
     status: str
     hire_date: str
-    department_id: int
+    department_id: int | None
     current_position_id: int
     user_id: int | None = None
 

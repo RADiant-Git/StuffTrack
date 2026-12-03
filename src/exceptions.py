@@ -1,4 +1,11 @@
 class ErrorCode:
+    # Export
+    EXPORT_UNKNOWN_SOURCE = "export.unknown_source"
+    EXPORT_DATABASE_MISSING = "export.database_missing"
+    EXPORT_DATABASE_ERROR = "export.database_error"
+    EXPORT_DEPENDENCY_MISSING = "export.dependency_missing"
+    EXPORT_WRITE_ERROR = "export.write_error"
+
     # Auth
     AUTH_INVALID_CREDENTIALS  = "auth.invalid_credentials"
     AUTH_USER_BLOCKED         = "auth.user_blocked"

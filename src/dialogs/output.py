@@ -5,6 +5,7 @@ DASH = "—"
 
 # Заголовки
 EMPLOYEES_HEADER = "ID | ФИО | Телефон | Отдел | Должность | Статус"
+COLLEAGUES_HEADER = "ФИО | Отдел | Должность"
 POSITIONS_HEADER = "ID | Название | Оклад | Требования"
 DEPARTMENTS_HEADER = "ID | Название | Описание"
 ASSIGNMENTS_HEADER = "ID | Начало | Конец | Должность | Примечание"
@@ -35,6 +36,17 @@ def format_employees(items: list[Employee]) -> str:
         return common.EMPTY_LIST
     lines = [EMPLOYEES_HEADER]
     lines.extend(format_employee(e) for e in items)
+    return "\n".join(lines)
+
+
+def format_colleagues(items: list[Employee]) -> str:
+    if not items:
+        return common.EMPTY_LIST
+    lines = [COLLEAGUES_HEADER]
+    lines.extend(
+        " | ".join((employee.full_name, _value(employee.department_name), _value(employee.position_title)))
+        for employee in items
+    )
     return "\n".join(lines)
 
 

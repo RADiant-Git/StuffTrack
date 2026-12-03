@@ -69,3 +69,15 @@ def test_list_roles():
     # Получение списка ролей
     roles = auth_service.list_roles()
     assert len(roles) >= 2
+
+def test_login_upgrades_legacy_password():
+    UserRepository.update_password(1, "plain:старый-пароль")
+
+    with pytest.raises(AppError):
+        auth_service.login("admin_varya", "неверный-пароль")
+    assert UserRepository.get_by_id(1).password_hash == "plain:старый-пароль"
+
+    logged_in = auth_service.login("admin_varya", "старый-пароль")
+    assert logged_in.password_hash.startswith("pbkdf2_sha256$")
+    assert UserRepository.get_by_id(1).password_hash == logged_in.password_hash
+    assert auth_service.login("admin_varya", "старый-пароль").user_id == 1

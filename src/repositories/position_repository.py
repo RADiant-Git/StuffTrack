@@ -3,6 +3,11 @@ from models import Position
 from repositories.base import get_connection
 
 class PositionRepository:
+
+    @staticmethod
+    def get_export_data() -> list[dict]:
+        from repositories.export_helpers import fetch_export_data
+        return fetch_export_data("SELECT * FROM Positions ORDER BY position_id")
     
     @staticmethod
     def _map(row) -> Position:

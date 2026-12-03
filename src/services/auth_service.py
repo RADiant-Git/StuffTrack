@@ -1,7 +1,7 @@
-from models import User
+from models import Role, User
 from repositories.user_repository import UserRepository
 from repositories.role_repository import RoleRepository
-from security.password_manager import hash_password, verify_password
+from security.password_manager import hash_password, is_legacy_hash, verify_password
 from enums import RoleID
 from exceptions import AppError, ErrorCode, FieldName
 from utils.validators import require_not_empty
@@ -21,6 +21,11 @@ def login(username: str, password: str) -> User:
 
     if not user.is_active:
         raise AppError(ErrorCode.AUTH_USER_BLOCKED)
+
+    if is_legacy_hash(user.password_hash):
+        new_hash = hash_password(password)
+        if UserRepository.update_password(user.user_id, new_hash, previous_hash=user.password_hash):
+            user.password_hash = new_hash
 
     return user
 
@@ -44,8 +49,6 @@ def get_role_name(user: User) -> str:
     # Название роли
     role = RoleRepository.get_by_id(user.role_id)
     return role.name if role else "?"
-
-from models import User, Role
 
 
 def list_roles() -> list[Role]:

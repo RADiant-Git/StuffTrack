@@ -121,3 +121,10 @@ def test_search_invalid_status():
     with pytest.raises(AppError) as exc:
         employee_service.search_employees(status="неизвестный")
     assert exc.value.code == ErrorCode.VALIDATION_INVALID_STATUS
+
+def test_search_employees_ignores_cyrillic_case_and_treats_percent_as_text():
+    results = employee_service.search_employees(
+        full_name="иВаНоВ", position_id=2, status="активен"
+    )
+    assert [employee.employee_id for employee in results] == [2]
+    assert employee_service.search_employees(full_name="%") == []

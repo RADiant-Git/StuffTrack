@@ -48,3 +48,27 @@ def test_get_history_not_found():
     with pytest.raises(AppError) as exc:
         assignment_service.get_history(9999)
     assert exc.value.code == ErrorCode.EMPLOYEE_NOT_FOUND
+
+def test_transfer_rolls_back_after_career_update_error(setup_test_db, monkeypatch):
+    from repositories.employee_repository import EmployeeRepository
+
+    def fail_update(**kwargs):
+        raise RuntimeError("Не удалось обновить карточку")
+
+    monkeypatch.setattr(EmployeeRepository, "update_career_data", fail_update)
+    old_employee = setup_test_db.execute(
+        "SELECT * FROM employees WHERE employee_id = 1"
+    ).fetchone()
+    old_assignments = setup_test_db.execute(
+        "SELECT * FROM assignments WHERE employee_id = 1"
+    ).fetchall()
+
+    with pytest.raises(RuntimeError, match="Не удалось обновить карточку"):
+        assignment_service.transfer_employee(1, 1)
+
+    assert setup_test_db.execute(
+        "SELECT * FROM employees WHERE employee_id = 1"
+    ).fetchone() == old_employee
+    assert setup_test_db.execute(
+        "SELECT * FROM assignments WHERE employee_id = 1"
+    ).fetchall() == old_assignments

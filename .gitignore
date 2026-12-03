@@ -12,9 +12,13 @@ __pycache__/
 *.pyc
 *.pyo
 venv/
+.venv/
 env/
 
 # БД и Диаграммы
 *.db
 *.bkp
 *.dtmp
+
+# Результаты экспорта
+out/

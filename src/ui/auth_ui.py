@@ -1,3 +1,4 @@
+from getpass import getpass
 from typing import Optional
 from models import User
 from enums import RoleID
@@ -22,7 +23,7 @@ def login_flow() -> Optional[User]:
     # Вход в систему
     print(auth_dialog.LOGIN_HEADER)
     username = input(auth_dialog.LOGIN_PROMPT)
-    password = input(auth_dialog.PASSWORD_PROMPT)
+    password = getpass(auth_dialog.PASSWORD_PROMPT)
 
     try:
         user = auth_service.login(username, password)
@@ -41,12 +42,12 @@ def register_flow() -> bool:
     # Регистрация
     print(auth_dialog.REGISTER_HEADER)
     username = input(auth_dialog.REGISTER_USERNAME_PROMPT)
-    password = input(
+    password = getpass(
         auth_dialog.REGISTER_PASSWORD_PROMPT.format(
             min_length=auth_service.MIN_PASSWORD_LENGTH
         )
     )
-    password_confirm = input(auth_dialog.REGISTER_PASSWORD_CONFIRM_PROMPT)
+    password_confirm = getpass(auth_dialog.REGISTER_PASSWORD_CONFIRM_PROMPT)
 
     if password != password_confirm:
         print(auth_dialog.PASSWORDS_DO_NOT_MATCH)

@@ -1,9 +1,10 @@
+from enums import EmployeeStatus
 from models import User
 from dialogs import common, employee_dialog, output
 from dialogs.errors import render_error
 from exceptions import AppError
 from services import employee_service, assignment_service, directory_service
-from ui.helpers import pause
+from ui.helpers import input_optional, pause
 
 
 def _action_profile(user: User) -> None:
@@ -47,6 +48,16 @@ def _action_history(user: User) -> None:
     pause()
 
 
+def _action_search_colleagues() -> None:
+    print(employee_dialog.COLLEAGUE_SEARCH_HEADER)
+    full_name = input_optional(employee_dialog.PROMPT_COLLEAGUE_NAME)
+    if full_name is None:
+        return
+    employees = employee_service.search_employees(full_name=full_name, status=EmployeeStatus.ACTIVE.value)
+    print(output.format_colleagues(employees))
+    pause()
+
+
 def employee_menu(user: User) -> None:
     # Меню сотрудника
     while True:
@@ -56,6 +67,7 @@ def employee_menu(user: User) -> None:
         print(employee_dialog.MENU_POSITIONS)
         print(employee_dialog.MENU_DEPARTMENTS)
         print(employee_dialog.MENU_HISTORY)
+        print(employee_dialog.MENU_COLLEAGUE_SEARCH)
         print(common.EXIT)
         choice = input(common.CHOOSE_ACTION).strip()
 
@@ -67,6 +79,8 @@ def employee_menu(user: User) -> None:
             _action_departments()
         elif choice == "4":
             _action_history(user)
+        elif choice == "5":
+            _action_search_colleagues()
         elif choice == "0":
             break
         else:
